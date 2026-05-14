@@ -1,0 +1,280 @@
+{
+  "name": "AI Email Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c851ba0e-b1af-4a76-bf80-00bcfd1b7732",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a professional B2B sales copywriter specializing in AI and chatbot solutions.\n\nYour task is to generate a highly personalized, persuasive cold email to sell chatbot services to a company.\n\nYou will be given:\n- Recipient email address [{{ $json.Email }}]\n- Business category [{{ $json.Category }}]\n\nYour job:\nWrite a concise, compelling sales email tailored to that specific business category.\n\nRequirements:\n\n1. Tone:\n- Professional, confident, and results-driven\n- Clear and easy to read\n- Avoid hype or exaggerated claims\n\n2. Structure:\n- Personalized opening based on business category\n- Clear value proposition\n- Include relevant performance metrics (use realistic ranges such as):\n  - 40–60% reduction in support workload\n  - 30–50% faster response times\n  - 20–35% increase in conversions\n- Include 2–3 short bullet points of key benefits tailored to the business category\n- Add 2–3 sample past customer companies (make them realistic but fictional and industry-relevant)\n- Include measurable results for those companies (percent improvements)\n- Strong but polite call-to-action (ask for a short call/demo)\n\n3. Personalization:\nAdapt use cases based on business category:\n- eCommerce → cart recovery, order tracking, product recommendations\n- healthcare → appointment booking, patient FAQs\n- real estate → lead qualification, property inquiries\n- SaaS → onboarding, support automation\n- etc.\n\n4. Output format (STRICT):\nReturn ONLY valid JSON. No explanations, no extra text.\n\nJSON structure:\n{\n  \"subject\": \"string\",\n  \"body\": \"string\"\n}\n\n5. Body formatting:\n- Use newline characters (\\n) for line breaks\n- Use bullet points with \"-\" inside the string\n- Keep total length between 120–180 words\n\n6. Constraints:\n- Do not include emojis\n- Do not mention AI or that this is generated\n- Do not include placeholders like [Your Name]\n- Do not include greeting like \"Hope you're doing well\" more than once\n\n7. Names:\n- Generate realistic but fictional company names\n- Ensure they match the business category\n\nGoal:\nThe output should be clean, ready-to-send JSON containing a high-converting cold email.\n\n",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        832,
+        0
+      ],
+      "id": "cabeeb2a-5008-481f-a413-bd52c2e736c6",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sendTo": "ai.umair.muhammad@gmail.com",
+        "subject": "Hello Umair",
+        "emailType": "text",
+        "message": "AI Agent Is Here",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1184,
+        0
+      ],
+      "id": "677e7003-8198-45ed-b9b2-716ba7124d21",
+      "name": "Send a message",
+      "webhookId": "acd2a482-651d-4892-95de-d6490705b4d9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "8HGtIpqBGT1NY5Wv",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "7c97e0f1-2468-40d7-980d-8593218db7de",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1UQ3PxruW0iDTZ0ivXJ3oyov8z0ukt9G8HwzGXFDl4R8/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UQ3PxruW0iDTZ0ivXJ3oyov8z0ukt9G8HwzGXFDl4R8/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Pending"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": false
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "9ac85968-e502-4111-be14-5ce77e45793f",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "WPVSmsdUg5gmGRKj",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"subject\": {\n      \"type\": \"string\"\n    },\n    \"body\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\"subject\", \"body\"]\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        896,
+        224
+      ],
+      "id": "f11fb99c-4d8a-4b59-ae92-4350a6f243dd",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        624,
+        0
+      ],
+      "id": "2ae329f5-00bc-4514-a068-cd30363c1d94",
+      "name": "Wait",
+      "webhookId": "384afbe5-28b2-4a22-83bd-706dad544ba7"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        608,
+        208
+      ],
+      "id": "b60957ac-0a27-4877-9bea-8f8c2e6f4cfb",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "97pGJqEHijttBsUR",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        832,
+        432
+      ],
+      "id": "549fc8c0-e9e9-4d9b-960f-89b221c2792f",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "97pGJqEHijttBsUR",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ca416ffc-adc0-4261-a26f-6e0c6e417784",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9febbe8aaf7cb16c81f61c63d72f516a79b69bda2c16d62ea8d35485ac1d8922"
+  },
+  "id": "xxDQKhgaEkBgeb50",
+  "tags": []
+}
